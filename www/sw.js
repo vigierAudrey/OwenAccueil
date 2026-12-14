@@ -3,7 +3,7 @@
 // service worker, et l'accueil ne doit jamais servir une vieille copie de leurs fichiers.
 // ⚠️ À chaque modification de l'accueil : incrémenter VERSION.
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `owenaccueil-${VERSION}`;
 const ASSETS = ['./', 'manifest.webmanifest', 'css/style.css', 'js/app.js', 'js/dom.js', 'icons/icon-192.png', 'icons/icon-512.png'];
 const OWN = new Set(ASSETS.map((a) => new URL(a, self.registration.scope).href));

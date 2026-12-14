@@ -28,6 +28,27 @@ les 3 applis sur `origin/main` (journal : `~/owen-app/logs/update.log`).
 - Modifier `deploy/owen.caddy` ou `deploy/docker-compose.yml` : le pull ne suffit pas, il faut
   recopier/valider/recharger Caddy ou `docker compose up -d --build` (commandes en tête des fichiers).
 
+## Comptes et synchronisation (étape 2)
+
+- Base (`pb_migrations/`) : `users` = parents (**aucune inscription publique**, comptes créés dans
+  l'admin), `children` = profils (pas de connexion par mot de passe ; `editors` modifient les
+  réglages, `viewers` consultent), `saves` = une sauvegarde par enfant et par appli
+  (`data` = progression, `settings` = réglages, `rev` = version).
+- Décision : la maman est **editor**, le papa **viewer** (lecture seule).
+- `pb_hooks/owen.pb.js` : `POST /api/owen/link` (un parent relie l'appareil → jeton enfant 1 an),
+  `POST /api/owen/revoke` (editor : déconnecte tous les appareils), contrôle de version `rev`
+  dans une transaction (deux envois simultanés : le second reçoit 409 et refusionne).
+- Côté applis : `js/core/sync.js` (identique dans les 3) — fusion à 3 voies, réglages imposés
+  par le serveur sauf parent editor connecté, synchro seulement sur un écran de menu.
+  Le service worker des applis ne doit **jamais** mettre `/api/` en cache.
+- Accueil : relier l'appareil, espace parents commun (résumé des 3 matières, délier,
+  déconnecter tous les appareils).
+- Importer des exports : `tools/import-saves.py` (voir son en-tête ; identifiants superuser en
+  variables d'environnement).
+- Tests : `node tools/sync-test.mjs` (fusion) et `tools/local/` (PocketBase local, règles,
+  concurrence, deux appareils dans Chromium) — voir l'en-tête de `tools/local/run.sh`.
+- Une migration ou un hook modifié : après le pull, `docker restart owen-pocketbase` sur le serveur.
+
 ## Sauvegardes locales
 
 Même origine pour tout : chaque appli a sa clé localStorage (`francaisowen`, `mathsowen`,
@@ -36,5 +57,7 @@ Même origine pour tout : chaque appli a sa clé localStorage (`francaisowen`, `
 ## Feuille de route
 
 1. **(fait)** Hébergement sur le serveur, accueil commun, mise à jour automatique.
-2. Comptes (parents, profil enfant avec code simple) et synchronisation de la progression.
-3. Réglages des exercices partagés entre appareils, suivi des 3 matières dans un espace parents commun.
+2. **(fait)** Comptes parents, appareils reliés au profil d'Owen, synchronisation de la progression
+   et des réglages, espace parents commun.
+3. À venir : enregistrements de voix du parent synchronisés (aujourd'hui locaux, IndexedDB),
+   plusieurs enfants, sauvegarde automatique de `pb_data`.
