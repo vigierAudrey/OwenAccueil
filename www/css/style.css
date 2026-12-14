@@ -1,0 +1,87 @@
+/* Page d'accueil des applis d'Owen — mêmes couleurs de fond que les applis. */
+:root {
+  --bg: #FFF6E9;
+  --bg-dot: #FBE7CC;
+  --ink: #2B2440;
+  --soft: #6B6385;
+  --francais: #8B5CF6;
+  --maths: #FF7B54;
+  --anglais: #2F6FEB;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--bg-dot) 1.6px, transparent 1.6px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: 'Fredoka', 'Nunito', 'Comic Sans MS', system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: max(20px, env(safe-area-inset-top)) 18px 32px;
+}
+
+.hello { text-align: center; margin: 8px 0 22px; }
+.mascots { font-size: 2.6rem; letter-spacing: 6px; animation: bob 2.4s ease-in-out infinite; }
+.hello h1 { font-size: 2.1rem; margin: 6px 0 2px; }
+.hello p { color: var(--soft); font-size: 1.2rem; margin: 0 0 12px; }
+
+.badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.badge {
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-weight: 600;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.08);
+}
+
+.tiles { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 600px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+
+.tile {
+  --c: var(--francais);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: 'icon name' 'icon friend' 'icon stars';
+  align-items: center;
+  column-gap: 16px;
+  padding: 16px 18px;
+  min-height: 112px;
+  border-radius: 24px;
+  background: var(--c);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--c) 70%, #000);
+  transition: transform 0.08s;
+}
+.tile:active { transform: translateY(4px); box-shadow: 0 2px 0 color-mix(in srgb, var(--c) 70%, #000); }
+.tile:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+.tile-maths { --c: var(--maths); }
+.tile-anglais { --c: var(--anglais); }
+
+.tile-icon { grid-area: icon; width: 76px; height: 76px; border-radius: 18px; background: #fff; }
+.tile-name { grid-area: name; font-size: 1.7rem; font-weight: 700; }
+.tile-friend { grid-area: friend; font-size: 1.05rem; opacity: 0.95; }
+.tile-stars { grid-area: stars; font-weight: 600; }
+
+@media (min-width: 600px) {
+  .tile {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'icon' 'name' 'friend' 'stars';
+    justify-items: center;
+    text-align: center;
+    row-gap: 4px;
+    padding: 22px 12px;
+  }
+  .tile-icon { width: 96px; height: 96px; margin-bottom: 6px; }
+}
+
+@keyframes bob { 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { .mascots { animation: none; } }

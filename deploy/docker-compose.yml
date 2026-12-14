@@ -1,0 +1,41 @@
+# Les applis d'Owen sur le serveur Hetzner.
+# Un seul conteneur : PocketBase sert les applis (www/) et gérera les comptes et la progression.
+# Il n'ouvre aucun port : seul le Caddy de la stack Blob lui parle, via le réseau Docker
+# « blobconnect-vps_vps » (même principe qu'ArcadiA).
+#
+#   cd ~/owen-app/deploy && docker compose up -d --build
+
+name: owen
+
+services:
+  pocketbase:
+    build:
+      context: .
+      args:
+        PB_VERSION: "0.40.6"
+    image: owen-pocketbase:0.40.6
+    container_name: owen-pocketbase
+    restart: unless-stopped
+    volumes:
+      - ../pb_data:/pb/pb_data
+      - ../www:/pb/pb_public:ro
+      - ../pb_migrations:/pb/pb_migrations:ro
+      - ../pb_hooks:/pb/pb_hooks:ro
+    networks:
+      - blob
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8090/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+networks:
+  blob:
+    external: true
+    name: blobconnect-vps_vps

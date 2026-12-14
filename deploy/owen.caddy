@@ -1,0 +1,39 @@
+# owen.caddy — Bloc de site des applis d'Owen.
+#
+# Chargé par le Caddy de la stack Blob grâce à la ligne `import /etc/caddy/conf.d/*.caddy`.
+# Une COPIE de ce fichier est posée dans ~/arcadia-app/deploy/caddy/ (dossier monté en
+# lecture seule dans le conteneur Caddy). Après modification ici :
+#   cp ~/owen-app/deploy/owen.caddy ~/arcadia-app/deploy/caddy/owen.caddy
+#   docker exec blobconnect-vps-caddy-1 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+#   docker exec blobconnect-vps-caddy-1 caddy reload --config /etc/caddy/Caddyfile
+# ⚠️ Une erreur ici bloquerait aussi le rechargement de Caddy par le déploiement d'ArcadiA :
+# toujours valider avant.
+#
+# Règles des garde-fous Blob : `{$VAR}` uniquement, `header_up X-Forwarded-For {remote_host}`.
+# TLS : certificat Let's Encrypt obtenu et renouvelé seul par Caddy (DNS en « DNS only »).
+
+owen.blobsurf.com {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# Le micro sert à l'enregistrement des sons par le parent (Français, Anglais).
+		Permissions-Policy "camera=(), geolocation=(), interest-cohort=(), microphone=(self)"
+		-Server
+	}
+
+	# Les applis sont des dépôts Git clonés : ne jamais servir leurs coulisses.
+	@hidden path_regexp (^|/)\.git(/|$)|(^|/)\.github/|(^|/)tools/|/CLAUDE\.md$
+	respond @hidden 404
+
+	# Fichiers des applis : toujours revalider (léger grâce aux ETag), pour que la mise à jour
+	# automatique trouve la nouvelle version dès qu'elle est publiée.
+	@fichiers not path /api/* /_/*
+	header @fichiers Cache-Control "no-cache"
+
+	reverse_proxy owen-pocketbase:8090 {
+		header_up X-Forwarded-For {remote_host}
+	}
+}

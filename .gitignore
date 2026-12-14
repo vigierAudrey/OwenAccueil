@@ -1,0 +1,7 @@
+# Les 3 applis sont clonées ici sur le serveur (dépôts séparés).
+/www/FrancaisOwen/
+/www/MathsOwen/
+/www/AnglaisOwen/
+# Base PocketBase et journaux du serveur : jamais dans Git.
+/pb_data/
+/logs/
