@@ -5,7 +5,7 @@
 
 const VERSION = 'v1';
 const CACHE = `owenaccueil-${VERSION}`;
-const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'css/style.css', 'js/app.js', 'js/dom.js', 'icons/icon-192.png', 'icons/icon-512.png'];
+const ASSETS = ['./', 'manifest.webmanifest', 'css/style.css', 'js/app.js', 'js/dom.js', 'icons/icon-192.png', 'icons/icon-512.png'];
 const OWN = new Set(ASSETS.map((a) => new URL(a, self.registration.scope).href));
 
 self.addEventListener('install', (e) => {
