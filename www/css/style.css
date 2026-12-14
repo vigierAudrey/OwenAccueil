@@ -163,3 +163,7 @@ body {
   font-weight: 600;
   z-index: 200;
 }
+
+.pass { position: relative; }
+.pass input { padding-right: 52px; }
+.eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; font-size: 1.4rem; padding: 6px; cursor: pointer; }

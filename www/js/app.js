@@ -149,8 +149,14 @@ function toast(text) {
 
 /** Connexion d'un parent (e-mail + mot de passe). Le jeton parent n'est jamais gardé sur l'appareil. */
 function parentLogin(next) {
-  const email = h('input', { type: 'email', autocomplete: 'username', placeholder: 'E-mail', 'aria-label': 'E-mail' });
+  const email = h('input', { type: 'email', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', placeholder: 'E-mail', 'aria-label': 'E-mail' });
   const pass = h('input', { type: 'password', autocomplete: 'current-password', placeholder: 'Mot de passe', 'aria-label': 'Mot de passe' });
+  const eye = h('button', { type: 'button', class: 'eye', 'aria-label': 'Afficher le mot de passe', onclick: () => {
+    const show = pass.type === 'password';
+    pass.type = show ? 'text' : 'password';
+    eye.textContent = show ? '🙈' : '👁️';
+    eye.setAttribute('aria-label', show ? 'Cacher le mot de passe' : 'Afficher le mot de passe');
+  } }, '👁️');
   const err = h('div', { class: 'err' });
   const submit = h('button', { type: 'submit', class: 'btn' }, 'Entrer');
   let close;
@@ -174,8 +180,9 @@ function parentLogin(next) {
       },
     },
     h('h2', {}, '👤 Espace parents'),
+    h('p', { class: 'muted' }, 'Avec votre compte parent (pas le compte administrateur).'),
     email,
-    pass,
+    h('div', { class: 'pass' }, pass, eye),
     err,
     h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn ghost', onclick: () => close() }, 'Annuler'), submit)
   );
