@@ -5,3 +5,5 @@
 # Base PocketBase et journaux du serveur : jamais dans Git.
 /pb_data/
 /logs/
+/backups/
+/tmp-import/
